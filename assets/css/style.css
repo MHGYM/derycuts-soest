@@ -1,0 +1,137 @@
+/* DeryCuts — Soest barbershop site */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&display=swap');
+
+:root{
+  --ink:#121212;
+  --ink-2:#1C1C1C;
+  --cream:#F3EEE3;
+  --cream-dim:#C9C2B3;
+  --gold:#C9A24B;
+  --gold-deep:#8E7332;
+  --red:#7C2A2A;
+  --line:#2E2B26;
+  --radius:3px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ink);
+  color:var(--cream);
+  font-family:'Work Sans',system-ui,sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3{
+  font-family:'Bebas Neue',Impact,sans-serif;
+  letter-spacing:.03em;
+  line-height:1;
+  margin:0 0 .3em;
+  text-wrap:balance;
+  color:#fff;
+}
+p{margin:0 0 1em;color:var(--cream-dim);}
+.container{max-width:1080px;margin:0 auto;padding-inline:24px;}
+.eyebrow{
+  font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);font-weight:600;display:inline-block;margin-bottom:.9em;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.5em;
+  padding:.9em 1.8em;border-radius:var(--radius);
+  font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.04em;
+  border:1px solid transparent;cursor:pointer;transition:transform .15s ease, background .2s ease;
+}
+.btn:hover{transform:translateY(-1px);}
+.btn-gold{background:var(--gold);color:#1a1405;}
+.btn-gold:hover{background:#DDB65A;}
+.btn-outline{border-color:var(--gold);color:var(--gold);}
+.btn-outline:hover{background:rgba(201,162,75,.1);}
+
+/* header */
+.site-header{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:40;
+  background:rgba(18,18,18,.92);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.site-header .bar{display:flex;align-items:center;justify-content:space-between;padding-block:14px;gap:20px;}
+.brandmark{display:flex;align-items:center;gap:12px;}
+.brandmark img{height:46px;width:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);}
+.brandmark span{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.05em;color:#fff;}
+nav.main-nav{display:flex;gap:28px;}
+nav.main-nav a{font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;color:var(--cream-dim);border-bottom:2px solid transparent;padding-bottom:3px;}
+nav.main-nav a:hover{color:#fff;border-color:var(--gold);}
+@media (max-width:720px){ nav.main-nav{display:none;} }
+
+/* hero */
+.hero{position:relative;padding-block:90px 70px;overflow:hidden;}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:0;
+  background:
+    repeating-linear-gradient(135deg, rgba(201,162,75,.05) 0 2px, transparent 2px 38px),
+    radial-gradient(ellipse at top right, rgba(124,42,42,.25), transparent 60%);
+}
+.hero-inner{position:relative;z-index:1;max-width:680px;}
+.rating-chip{
+  display:inline-flex;align-items:center;gap:.5em;background:var(--ink-2);
+  border:1px solid var(--line);border-radius:30px;padding:.4em 1em;font-size:.85rem;margin-bottom:1.4em;color:var(--cream);
+}
+.rating-chip b{color:var(--gold);}
+.hero h1{font-size:clamp(3rem,8vw,5.2rem);}
+.hero p.lede{font-size:1.1rem;max-width:46ch;}
+.hero .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:1.6em;}
+
+section{padding-block:70px;}
+.section-alt{background:var(--ink-2);}
+.section-head{max-width:620px;margin-bottom:40px;}
+.section-head.center{margin-inline:auto;text-align:center;}
+
+/* services */
+.service-list{display:flex;flex-direction:column;border-top:1px solid var(--line);}
+.service-row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+  padding:20px 0;border-bottom:1px solid var(--line);
+}
+.service-row .name{font-size:1.15rem;color:#fff;font-weight:600;}
+.service-row .dur{font-size:.8rem;color:var(--cream-dim);margin-left:10px;font-weight:400;}
+.service-row .price{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--gold);white-space:nowrap;}
+
+/* hours + location */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+@media (max-width:760px){.info-grid{grid-template-columns:1fr;}}
+.hours-table{width:100%;border-collapse:collapse;}
+.hours-table td{padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem;}
+.hours-table td:first-child{color:#fff;text-transform:capitalize;font-weight:600;width:40%;}
+.hours-table tr.today td{color:var(--gold);}
+.hours-table td.closed{color:#8a8278;}
+
+.info-card{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:30px;}
+.info-card .row{display:flex;gap:14px;margin-bottom:18px;font-size:.95rem;align-items:flex-start;}
+.info-card .row b{min-width:70px;color:var(--gold);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;}
+
+/* reviews */
+.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;}
+.review-card{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:24px;}
+.review-card .stars{color:var(--gold);letter-spacing:.1em;margin-bottom:.6em;}
+.review-card p{color:#E8E2D4;font-size:.95rem;}
+.review-card .who{font-size:.8rem;color:var(--cream-dim);}
+
+/* footer */
+.site-footer{background:#0C0C0C;border-top:1px solid var(--line);padding-block:40px;}
+.footer-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--cream-dim);align-items:center;}
+.footer-row a:hover{color:var(--gold);}
+
+.note-box{
+  border:1px dashed var(--gold-deep);background:rgba(201,162,75,.06);
+  padding:16px 18px;border-radius:var(--radius);font-size:.84rem;color:var(--cream-dim);
+}
+
+.sticky-cta{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:var(--gold);color:#1a1405;padding:12px 20px;
+  display:flex;justify-content:center;gap:14px;align-items:center;
+  font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.04em;
+}
+.sticky-cta a{text-decoration:underline;}
+@media (min-width:860px){ .sticky-cta{display:none;} }
