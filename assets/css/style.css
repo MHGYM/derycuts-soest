@@ -110,6 +110,18 @@ section{padding-block:70px;}
 .info-card .row{display:flex;gap:14px;margin-bottom:18px;font-size:.95rem;align-items:flex-start;}
 .info-card .row b{min-width:70px;color:var(--gold);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;}
 
+/* work gallery */
+.work-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+}
+@media (max-width:760px){ .work-grid{grid-template-columns:repeat(2,1fr);} }
+.work-item{
+  position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--ink-2);
+}
+.work-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+.work-item:hover img{transform:scale(1.07);}
+
 /* reviews */
 .review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;}
 .review-card{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:24px;}
