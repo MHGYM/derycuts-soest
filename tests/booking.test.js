@@ -169,7 +169,26 @@ async function main() {
     check('Al-geannuleerde boeking kan niet nogmaals geannuleerd worden', secondCancelRejected);
   }
 
-  // 8. RLS: anon cannot read raw bookings or blocked_times directly (defense in depth check
+  // 8. A manually blocked time (pauze/vakantie) removes that slot from availability
+  {
+    const { rows: before } = await db.query(`select slot_start from get_available_slots($1, $2) order by slot_start`, [knippen.id, TUESDAY]);
+    const target = before[before.length - 1].slot_start; // last slot of the day, unlikely touched by earlier bookings
+    const blockEnd = new Date(new Date(target).getTime() + 60 * 60000);
+    await db.query(`insert into blocked_times (starts_at, ends_at, reason) values ($1, $2, 'test pauze')`, [target, blockEnd.toISOString()]);
+
+    const { rows: after } = await db.query(`select slot_start from get_available_slots($1, $2)`, [knippen.id, TUESDAY]);
+    const stillThere = after.some(r => r.slot_start.toISOString() === new Date(target).toISOString());
+    check('Geblokkeerde tijd (pauze/vakantie) is niet boekbaar', !stillThere);
+
+    let rejected = false;
+    try {
+      await db.query(`select * from create_booking($1, $2, $3, $4, $5, $6)`,
+        [knippen.id, target, 'Blocked Test', '0600000001', null, null]);
+    } catch (e) { rejected = e.message.includes('SLOT_NIET_BESCHIKBAAR'); }
+    check('Boeken binnen een geblokkeerde tijd wordt geweigerd', rejected);
+  }
+
+  // 9. RLS: anon cannot read raw bookings or blocked_times directly (defense in depth check
   //    done at the policy level — here we just confirm the policies exist).
   {
     const { rows } = await db.query(`
