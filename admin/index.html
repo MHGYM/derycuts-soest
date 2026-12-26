@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beheer | DeryCuts</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../booking/assets/css/booking.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container bar">
+    <a href="../index.html" class="brandmark">
+      <img src="../assets/img/logo.webp" alt="DeryCuts logo">
+      <span>DeryCuts beheer</span>
+    </a>
+    <nav class="main-nav">
+      <a href="../index.html">Naar de website</a>
+    </nav>
+    <button id="logoutBtn" class="btn btn-outline" style="display:none;">Uitloggen</button>
+  </div>
+</header>
+
+<section style="padding-block:40px;">
+  <div class="container">
+
+    <div id="notConfiguredBanner" class="not-configured" hidden>
+      <strong>Nog niet gekoppeld.</strong> Vul <code>booking/assets/js/supabase-config.js</code> in met je
+      Supabase-projectgegevens. Maak daarna in Supabase &rarr; Authentication handmatig één gebruiker aan
+      (jouw e-mail + wachtwoord) &mdash; daarmee log je hier in.
+    </div>
+
+    <div id="loginBox" class="login-box">
+      <h2>Inloggen</h2>
+      <div id="loginError" hidden></div>
+      <form id="loginForm">
+        <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" required></div>
+        <div class="field"><label for="password">Wachtwoord</label><input id="password" name="password" type="password" required></div>
+        <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;">Inloggen</button>
+      </form>
+    </div>
+
+    <div id="adminShell" class="admin-shell">
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="day">Dagoverzicht</button>
+        <button class="admin-tab" data-tab="manual">Afspraak toevoegen</button>
+        <button class="admin-tab" data-tab="blocks">Blokkeren</button>
+        <button class="admin-tab" data-tab="hours">Openingstijden</button>
+        <button class="admin-tab" data-tab="services">Diensten</button>
+      </div>
+
+      <!-- Day overview -->
+      <div id="panel-day" class="admin-panel active">
+        <div class="day-switcher">
+          <button id="prevDay">&larr;</button>
+          <span class="current" id="currentDayLabel">&nbsp;</span>
+          <button id="nextDay">&rarr;</button>
+          <button id="todayBtn">Vandaag</button>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>Tijd</th><th>Dienst</th><th>Klant</th><th>Contact</th><th>Status</th><th>Acties</th></tr></thead>
+          <tbody id="dayTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Manual booking -->
+      <div id="panel-manual" class="admin-panel">
+        <h3>Afspraak handmatig toevoegen</h3>
+        <p class="muted">Voor walk-ins of telefonische boekingen. Blokkeert het tijdslot meteen ook online.</p>
+        <div id="manualBookingError" hidden style="color:#F3A9A9;margin-bottom:10px;"></div>
+        <form id="manualBookingForm" style="max-width:420px;">
+          <div class="field"><label>Dienst</label><select name="service" id="manualServiceSelect"></select></div>
+          <div class="field"><label>Datum</label><input name="date" type="date" required></div>
+          <div class="field"><label>Tijd</label><input name="time" type="time" required></div>
+          <div class="field"><label>Naam</label><input name="naam" required></div>
+          <div class="field"><label>Telefoon</label><input name="telefoon" required></div>
+          <div class="field"><label>Opmerking</label><textarea name="opmerking"></textarea></div>
+          <button type="submit" class="btn btn-gold">Toevoegen</button>
+        </form>
+      </div>
+
+      <!-- Blocked times -->
+      <div id="panel-blocks" class="admin-panel">
+        <div class="admin-grid-2">
+          <div>
+            <h3>Tijd blokkeren</h3>
+            <p class="muted">Pauzes, vakantie of een vrije middag.</p>
+            <form id="blockForm" style="max-width:420px;">
+              <div class="field"><label>Van (datum)</label><input name="startDate" type="date" required></div>
+              <div class="field"><label>Van (tijd)</label><input name="startTime" type="time" required></div>
+              <div class="field"><label>Tot (datum)</label><input name="endDate" type="date" required></div>
+              <div class="field"><label>Tot (tijd)</label><input name="endTime" type="time" required></div>
+              <div class="field"><label>Reden (optioneel)</label><input name="reason"></div>
+              <button type="submit" class="btn btn-gold">Blokkeren</button>
+            </form>
+          </div>
+          <div>
+            <h3>Geblokkeerde tijden</h3>
+            <div id="blockedList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opening hours -->
+      <div id="panel-hours" class="admin-panel">
+        <h3>Openingstijden</h3>
+        <form id="hoursForm">
+          <div id="hoursFields"></div>
+          <button type="submit" class="btn btn-gold" style="margin-top:14px;">Opslaan</button>
+        </form>
+      </div>
+
+      <!-- Services -->
+      <div id="panel-services" class="admin-panel">
+        <h3>Diensten beheren</h3>
+        <div id="servicesList"></div>
+        <h4 style="margin-top:24px;">Nieuwe dienst</h4>
+        <form id="addServiceForm" class="svc-row">
+          <input name="name" placeholder="Naam" required>
+          <input name="duration" type="number" placeholder="minuten" required>
+          <input name="price" type="number" step="0.01" placeholder="euro" required>
+          <label style="font-size:.8rem;"><input type="checkbox" name="from"> vanaf</label>
+          <button type="submit" class="btn btn-gold">Toevoegen</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script src="../booking/assets/js/supabase-config.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afspraak maken | DeryCuts</title>
+<meta name="description" content="Maak binnen een minuut een afspraak bij DeryCuts in Soest. Geen account nodig.">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="assets/css/booking.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container bar">
+    <a href="../index.html" class="brandmark">
+      <img src="../assets/img/logo.webp" alt="DeryCuts logo">
+      <span>DeryCuts</span>
+    </a>
+    <nav class="main-nav">
+      <a href="../index.html">Terug naar site</a>
+    </nav>
+  </div>
+</header>
+
+<section style="padding-block:50px;">
+  <div class="container">
+
+    <div id="notConfiguredBanner" class="not-configured" hidden>
+      <strong>Nog niet gekoppeld.</strong> Deze boekingspagina werkt zodra het Supabase-project is aangemaakt
+      en de gegevens zijn ingevuld in <code>booking/assets/js/supabase-config.js</code>.
+      Tot die tijd kun je nog boeken via
+      <a href="https://knipklok.nl/shops/derycuts-soest" target="_blank" rel="noopener">Knipklok</a>.
+    </div>
+
+    <div id="cancelView" class="cancel-view" hidden>
+      <h2>Afspraak annuleren</h2>
+      <p class="cancel-result muted">Weet je zeker dat je deze afspraak wilt annuleren?</p>
+      <button id="confirmCancelBtn" class="btn btn-gold">Ja, annuleer mijn afspraak</button>
+    </div>
+
+    <div id="bookingApp">
+      <div class="progress">
+        <span class="progress-dot active"></span>
+        <span class="progress-dot"></span>
+        <span class="progress-dot"></span>
+        <span class="progress-dot"></span>
+        <span class="progress-dot"></span>
+      </div>
+
+      <!-- Step 1: service -->
+      <div class="step" data-step="1">
+        <h2>Kies je behandeling</h2>
+        <p class="sub">Stap 1 van 4</p>
+        <div id="serviceList" class="service-list"><p class="muted">Diensten laden...</p></div>
+      </div>
+
+      <!-- Step 2: day -->
+      <div class="step" data-step="2" hidden>
+        <span class="back-link" onclick="document.querySelectorAll('.step').forEach(s=>s.hidden=s.dataset.step!=='1');document.querySelectorAll('.progress-dot').forEach((d,i)=>d.classList.toggle('active',i===0));">&larr; Andere behandeling</span>
+        <h2>Kies een dag</h2>
+        <p class="sub"><span id="chosenServiceLabel"></span> &middot; Stap 2 van 4</p>
+        <div id="dayGrid" class="day-grid"></div>
+      </div>
+
+      <!-- Step 3: time -->
+      <div class="step" data-step="3" hidden>
+        <span class="back-link" onclick="document.querySelectorAll('.step').forEach(s=>s.hidden=s.dataset.step!=='2');document.querySelectorAll('.progress-dot').forEach((d,i)=>d.classList.toggle('active',i<2));">&larr; Andere dag</span>
+        <h2>Kies een tijd</h2>
+        <p class="sub">Stap 3 van 4</p>
+        <div id="timeGrid" class="time-grid"><p class="muted">Kies eerst een dag.</p></div>
+      </div>
+
+      <!-- Step 4: details -->
+      <div class="step" data-step="4" hidden>
+        <span class="back-link" onclick="document.querySelectorAll('.step').forEach(s=>s.hidden=s.dataset.step!=='3');document.querySelectorAll('.progress-dot').forEach((d,i)=>d.classList.toggle('active',i<3));">&larr; Andere tijd</span>
+        <h2>Jouw gegevens</h2>
+        <p class="sub">Stap 4 van 4</p>
+        <div id="bookingError" hidden></div>
+        <form id="bookingForm">
+          <div class="field"><label for="naam">Naam*</label><input id="naam" name="naam" required></div>
+          <div class="field"><label for="telefoon">Telefoonnummer*</label><input id="telefoon" name="telefoon" type="tel" required></div>
+          <div class="field"><label for="email">E-mail (optioneel)</label><input id="email" name="email" type="email"></div>
+          <div class="field"><label for="opmerking">Opmerking (optioneel)</label><textarea id="opmerking" name="opmerking"></textarea></div>
+          <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center;">Bevestig afspraak</button>
+        </form>
+      </div>
+
+      <!-- Step 5: confirmation -->
+      <div class="step" data-step="5" hidden>
+        <div class="confirm-icon">&#9986;&#65039;</div>
+        <h2 style="text-align:center;">Afspraak bevestigd!</h2>
+        <div id="confirmSummary" class="confirm-box"></div>
+        <p style="text-align:center;margin-top:20px;"><a href="../index.html" class="btn btn-outline">Terug naar de website</a></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/booking.js"></script>
+</body>
+</html>
