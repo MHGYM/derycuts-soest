@@ -86,7 +86,7 @@ create table bookings (
   starts_at timestamptz not null,
   ends_at timestamptz not null,
   status text not null default 'confirmed' check (status in ('confirmed','cancelled','completed','no_show')),
-  cancel_token text not null unique default encode(gen_random_bytes(18), 'base64url'),
+  cancel_token text not null unique default encode(gen_random_bytes(18), 'hex'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (ends_at > starts_at),
@@ -113,6 +113,18 @@ create trigger bookings_set_updated_at
 -- ---------------------------------------------------------------------------
 -- Row Level Security
 -- ---------------------------------------------------------------------------
+-- RLS policies only filter rows; Postgres still requires explicit table-level
+-- grants before a role can touch a table at all.
+grant usage on schema public to anon, authenticated;
+grant select on public.services to anon;
+grant select on public.opening_hours to anon;
+grant select on public.settings to anon;
+grant select, insert, update, delete on public.services to authenticated;
+grant select, insert, update, delete on public.opening_hours to authenticated;
+grant select, insert, update, delete on public.blocked_times to authenticated;
+grant select, insert, update, delete on public.settings to authenticated;
+grant select, insert, update, delete on public.bookings to authenticated;
+
 alter table services enable row level security;
 alter table opening_hours enable row level security;
 alter table blocked_times enable row level security;
