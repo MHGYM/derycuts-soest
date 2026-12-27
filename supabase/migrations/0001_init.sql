@@ -68,7 +68,7 @@ create table settings (
   booking_window_days int not null default 28,     -- [AANTAL WEKEN BEVESTIGEN] -> default 4 weken
   min_notice_minutes int not null default 30,       -- [BEVESTIGEN]
   buffer_minutes int not null default 5,             -- [BEVESTIGEN: 0, 5 of 10 minuten] -> default 5
-  slot_interval_minutes int not null default 10,
+  slot_interval_minutes int not null default 30,     -- vaste starttijden, elke 30 min (bv. 11:00, 11:30, 12:00)
   cancel_deadline_hours int not null default 3       -- [ANNULEERTERMIJN BEVESTIGEN] -> default 3 uur
 );
 insert into settings (id) values (true);
@@ -178,11 +178,14 @@ declare
   v_buffer int;
   v_interval int;
   v_min_notice int;
+  v_midnight timestamptz;
   v_day_start timestamptz;
   v_day_end timestamptz;
+  v_earliest timestamptz;
+  v_align_base timestamptz;
+  v_minutes_since_midnight numeric;
   v_cursor timestamptz;
   v_candidate_end timestamptz;
-  v_earliest timestamptz;
 begin
   select duration_minutes into v_duration from services where id = p_service_id and active = true;
   if v_duration is null then
@@ -200,31 +203,38 @@ begin
     into v_buffer, v_interval, v_min_notice
     from settings limit 1;
 
+  v_midnight  := p_date::timestamp at time zone 'Europe/Amsterdam';
   v_day_start := (p_date::timestamp + v_opens) at time zone 'Europe/Amsterdam';
   v_day_end   := (p_date::timestamp + v_closes) at time zone 'Europe/Amsterdam';
   v_earliest  := greatest(v_day_start, now() + make_interval(mins => v_min_notice));
 
-  v_cursor := v_day_start;
+  -- Snap to the fixed slot grid (e.g. :00/:30 for a 30-minute interval),
+  -- measured from local midnight so start times are always round clock
+  -- marks, not relative to whatever time the shop happens to open.
+  -- Round UP so we never offer a time before opening or before the
+  -- minimum notice period.
+  v_align_base := greatest(v_day_start, v_earliest);
+  v_minutes_since_midnight := extract(epoch from (v_align_base - v_midnight)) / 60.0;
+  v_cursor := v_midnight + make_interval(mins => (ceil(v_minutes_since_midnight / v_interval) * v_interval)::int);
+
   while v_cursor + make_interval(mins => v_duration) <= v_day_end loop
     v_candidate_end := v_cursor + make_interval(mins => v_duration);
 
-    if v_cursor >= v_earliest then
-      -- must not overlap a confirmed booking (with buffer on both sides)...
-      if not exists (
-        select 1 from bookings b
-        where b.status = 'confirmed'
-          and tstzrange(b.starts_at - make_interval(mins => v_buffer),
-                        b.ends_at   + make_interval(mins => v_buffer), '[]')
-              && tstzrange(v_cursor, v_candidate_end, '[)')
-      )
-      -- ...and must not overlap a blocked time (pauze/vakantie).
-      and not exists (
-        select 1 from blocked_times bt
-        where tstzrange(bt.starts_at, bt.ends_at, '[)') && tstzrange(v_cursor, v_candidate_end, '[)')
-      ) then
-        slot_start := v_cursor;
-        return next;
-      end if;
+    -- must not overlap a confirmed booking (with buffer on both sides)...
+    if not exists (
+      select 1 from bookings b
+      where b.status = 'confirmed'
+        and tstzrange(b.starts_at - make_interval(mins => v_buffer),
+                      b.ends_at   + make_interval(mins => v_buffer), '[]')
+            && tstzrange(v_cursor, v_candidate_end, '[)')
+    )
+    -- ...and must not overlap a blocked time (pauze/vakantie).
+    and not exists (
+      select 1 from blocked_times bt
+      where tstzrange(bt.starts_at, bt.ends_at, '[)') && tstzrange(v_cursor, v_candidate_end, '[)')
+    ) then
+      slot_start := v_cursor;
+      return next;
     end if;
 
     v_cursor := v_cursor + make_interval(mins => v_interval);
