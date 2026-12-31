@@ -51,6 +51,7 @@
         <button class="admin-tab" data-tab="blocks">Blokkeren</button>
         <button class="admin-tab" data-tab="hours">Openingstijden</button>
         <button class="admin-tab" data-tab="services">Diensten</button>
+        <button class="admin-tab" data-tab="account">Account</button>
       </div>
 
       <!-- Day overview -->
@@ -125,6 +126,18 @@
           <input name="price" type="number" step="0.01" placeholder="euro" required>
           <label style="font-size:.8rem;"><input type="checkbox" name="from"> vanaf</label>
           <button type="submit" class="btn btn-gold">Toevoegen</button>
+        </form>
+      </div>
+      <!-- Account -->
+      <div id="panel-account" class="admin-panel">
+        <h3>Wachtwoord wijzigen</h3>
+        <p class="muted">Vul hieronder je nieuwe wachtwoord in (minimaal 8 tekens).</p>
+        <div id="passwordError" hidden style="color:#F3A9A9;margin-bottom:10px;"></div>
+        <div id="passwordSuccess" hidden style="color:#9AD6A8;margin-bottom:10px;"></div>
+        <form id="passwordForm" style="max-width:420px;">
+          <div class="field"><label>Nieuw wachtwoord</label><input name="newPassword" type="password" minlength="8" required></div>
+          <div class="field"><label>Herhaal nieuw wachtwoord</label><input name="newPasswordRepeat" type="password" minlength="8" required></div>
+          <button type="submit" class="btn btn-gold">Wachtwoord opslaan</button>
         </form>
       </div>
     </div>

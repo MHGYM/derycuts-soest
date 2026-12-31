@@ -73,6 +73,31 @@
     refreshAuthUI();
   });
 
+  document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const errBox = document.getElementById('passwordError');
+    const okBox = document.getElementById('passwordSuccess');
+    errBox.hidden = true;
+    okBox.hidden = true;
+
+    if (form.newPassword.value !== form.newPasswordRepeat.value) {
+      errBox.textContent = 'De twee wachtwoorden komen niet overeen.';
+      errBox.hidden = false;
+      return;
+    }
+
+    const { error } = await supabase.auth.updateUser({ password: form.newPassword.value });
+    if (error) {
+      errBox.textContent = 'Wachtwoord wijzigen is niet gelukt: ' + error.message;
+      errBox.hidden = false;
+      return;
+    }
+    form.reset();
+    okBox.textContent = 'Wachtwoord gewijzigd. Gebruik het nieuwe wachtwoord vanaf nu om in te loggen.';
+    okBox.hidden = false;
+  });
+
   // ---------------- Tabs ----------------
   document.querySelectorAll('.admin-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
